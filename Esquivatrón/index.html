@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Seleccionar Nivel</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .menu-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .buttons {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .scoreboards ol {
+    list-style-position: inside;
+    text-align: center;
+    padding-left: 0;
+    }
+    .disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    #resetStorageButton {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #f44336;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+    }
+    #resetStorageButton:hover {
+      background-color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-container">        
+    <h1>E s q u i v a t r ó n</h1>
+    <h2>Selecciona la dificultad</h2>
+    <div class="buttons">
+      <a href="gameCanvas.html?mode=easy" class="start-button">Fácil</a>
+      <a id="hardButton" href="gameCanvas.html?mode=hard" class="start-button disabled">Difícil</a>
+    </div>
+    <div class="scoreboards">
+      <div>
+        <h2>🏆 Fácil</h2>
+        <ol id="easyScores"></ol>
+      </div>
+      <div>
+        <h2>🔥 Difícil</h2>
+        <ol id="hardScores"></ol>
+      </div>
+    </div>
+
+    <button id="resetStorageButton">Reiniciar puntajes</button>
+  </div>
+
+  <script>
+    // Bloqueo de difícil si no está desbloqueado
+    const hardBtn = document.getElementById("hardButton");
+    const unlocked = localStorage.getItem("hardUnlocked") === "true";
+    console.log("Modo difícil desbloqueado?", unlocked);
+
+    if (!unlocked) {
+      hardBtn.classList.add("disabled");
+      hardBtn.removeAttribute("href");
+    } else {
+      hardBtn.classList.remove("disabled");
+      hardBtn.href = "gameCanvas.html?mode=hard";
+    }
+
+    // Mostrar puntajes
+    function loadScores(key, listId) {
+      const scores = JSON.parse(localStorage.getItem(key) || "[]");
+      const list = document.getElementById(listId);
+      list.innerHTML = "";
+      scores.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        list.appendChild(li);
+      });
+    }
+    loadScores("scores_easy", "easyScores");
+    loadScores("scores_hard", "hardScores");
+
+    // Botón para resetear desbloqueos y puntajes
+    document.getElementById("resetStorageButton").addEventListener("click", () => {
+      localStorage.removeItem("hardUnlocked");
+      localStorage.removeItem("scores_easy");
+      localStorage.removeItem("scores_hard");
+      alert("¡Datos reiniciados! Recarga la página para ver cambios.");
+      location.reload();
+    });
+  </script>
+</body>
+</html>
